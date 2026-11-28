@@ -1,6 +1,7 @@
 package com.github.teamjegl.common.core
 
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import org.junit.jupiter.api.Test
 import java.time.Clock
 import java.time.Instant
@@ -24,5 +25,16 @@ class UuidV7Test {
         val generator = UuidV7Generator(Clock.fixed(Instant.EPOCH, ZoneOffset.UTC))
 
         assertThat(List(1000) { generator.next() }).doesNotHaveDuplicates()
+    }
+
+    @Test
+    fun `rejects clocks outside the unsigned 48-bit timestamp range`() {
+        val invalidTimestamps = listOf(-1L, 0x1_0000_0000_0000L)
+
+        for (timestamp in invalidTimestamps) {
+            val clock = Clock.fixed(Instant.ofEpochMilli(timestamp), ZoneOffset.UTC)
+
+            assertThatIllegalArgumentException().isThrownBy { UuidV7Generator(clock).next() }
+        }
     }
 }
