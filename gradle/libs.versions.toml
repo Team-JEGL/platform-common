@@ -5,7 +5,7 @@ mockk = "1.14.12"
 kover = "0.9.11"
 jacoco = "0.8.14"
 ktlint-gradle = "14.2.0"
-ktlint = "1.8.0"
+ktlint-engine = "1.8.0"
 detekt = "1.23.8"
 
 [libraries]

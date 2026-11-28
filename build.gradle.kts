@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
-val platformVersion: String by project
+val platformVersion = providers.gradleProperty("platformVersion").get()
 
 allprojects {
     group = "com.github.teamjegl"
@@ -11,7 +11,7 @@ allprojects {
 }
 
 ktlint {
-    version.set(libs.versions.ktlint)
+    version.set(libs.versions.ktlint.engine)
 }
 
 val detektCli = configurations.create("detektCli") {
@@ -23,7 +23,7 @@ dependencies {
     detektCli(variantOf(libs.detekt.cli) { classifier("all") })
 }
 
-val detekt by tasks.registering(JavaExec::class) {
+val detekt = tasks.register<JavaExec>("detekt") {
     group = LifecycleBasePlugin.VERIFICATION_GROUP
     description = "Analyzes Kotlin sources with detekt's standalone parser."
     classpath = detektCli
@@ -38,7 +38,7 @@ tasks.check {
 subprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
     configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
-        version.set(rootProject.libs.versions.ktlint)
+        version.set(rootProject.libs.versions.ktlint.engine)
     }
 
     plugins.withId("maven-publish") {
