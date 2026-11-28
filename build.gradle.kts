@@ -15,22 +15,24 @@ ktlint {
     version.set(libs.versions.ktlint.engine)
 }
 
-val detektCli = configurations.create("detektCli") {
-    isCanBeConsumed = false
-    isTransitive = false
-}
+val detektCli =
+    configurations.create("detektCli") {
+        isCanBeConsumed = false
+        isTransitive = false
+    }
 
 dependencies {
     detektCli(variantOf(libs.detekt.cli) { classifier("all") })
 }
 
-val detekt = tasks.register<JavaExec>("detekt") {
-    group = LifecycleBasePlugin.VERIFICATION_GROUP
-    description = "Analyzes Kotlin sources with detekt's standalone parser."
-    classpath = detektCli
-    mainClass.set("io.gitlab.arturbosch.detekt.cli.Main")
-    args("--input", "common-core/src,common-test/src", "--build-upon-default-config")
-}
+val detekt =
+    tasks.register<JavaExec>("detekt") {
+        group = LifecycleBasePlugin.VERIFICATION_GROUP
+        description = "Analyzes Kotlin sources with detekt's standalone parser."
+        classpath = detektCli
+        mainClass.set("io.gitlab.arturbosch.detekt.cli.Main")
+        args("--input", "common-core/src,common-test/src", "--build-upon-default-config")
+    }
 
 tasks.check {
     dependsOn(detekt)
