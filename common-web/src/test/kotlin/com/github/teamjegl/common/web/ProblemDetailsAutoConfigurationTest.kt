@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.boot.autoconfigure.AutoConfigurations
 import org.springframework.boot.test.context.runner.ApplicationContextRunner
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner
+import org.springframework.boot.webmvc.autoconfigure.DispatcherServletPath
 import org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration
 import org.springframework.boot.webmvc.error.ErrorController
 import org.springframework.context.annotation.Bean
@@ -13,6 +14,7 @@ import org.springframework.context.annotation.Configuration
 class ProblemDetailsAutoConfigurationTest {
     private val servletContext =
         WebApplicationContextRunner()
+            .withUserConfiguration(DispatcherPathConfiguration::class.java)
             .withConfiguration(
                 AutoConfigurations.of(
                     ProblemDetailsAutoConfiguration::class.java,
@@ -46,6 +48,12 @@ class ProblemDetailsAutoConfigurationTest {
             assertThat(it.getBean(ProblemDetailsAdvice::class.java)).isSameAs(it.getBean("customAdvice"))
             assertThat(it.getBean(ErrorController::class.java)).isSameAs(it.getBean("customErrorController"))
         }
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    class DispatcherPathConfiguration {
+        @Bean
+        fun dispatcherServletPath(): DispatcherServletPath = DispatcherServletPath { "/" }
     }
 
     @Configuration(proxyBeanMethods = false)

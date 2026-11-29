@@ -38,8 +38,8 @@ open class CloudEventCodec(
             throw InvalidCloudEventException("Malformed CloudEvent JSON")
         } catch (_: DateTimeParseException) {
             throw InvalidCloudEventException("Invalid CloudEvent timestamp")
-        } catch (ex: IllegalArgumentException) {
-            throw InvalidCloudEventException(ex.message ?: "Invalid CloudEvent envelope")
+        } catch (_: IllegalArgumentException) {
+            throw InvalidCloudEventException("Invalid CloudEvent envelope")
         }
 
     private fun decodeEnvelope(value: ByteArray): CloudEvent {

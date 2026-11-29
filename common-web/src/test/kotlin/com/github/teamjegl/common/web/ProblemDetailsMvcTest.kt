@@ -30,15 +30,14 @@ class ProblemDetailsMvcTest {
 
     @Test
     fun `servlet error dispatch hides the exception and tolerates an invalid original request URI`() {
-        val response =
-            mvc.perform(
-                get("/error")
-                    .accept(MediaType.TEXT_HTML)
-                    .requestAttr(RequestDispatcher.ERROR_STATUS_CODE, 500)
-                    .requestAttr(RequestDispatcher.ERROR_REQUEST_URI, "/invalid path")
-                    .requestAttr(RequestDispatcher.ERROR_MESSAGE, "private message")
-                    .requestAttr(RequestDispatcher.ERROR_EXCEPTION, IllegalStateException("private message")),
-            ).andReturn().response
+        val request =
+            get("/error")
+                .accept(MediaType.TEXT_HTML)
+                .requestAttr(RequestDispatcher.ERROR_STATUS_CODE, 500)
+                .requestAttr(RequestDispatcher.ERROR_REQUEST_URI, "/invalid path")
+                .requestAttr(RequestDispatcher.ERROR_MESSAGE, "private message")
+                .requestAttr(RequestDispatcher.ERROR_EXCEPTION, IllegalStateException("private message"))
+        val response = mvc.perform(request).andReturn().response
         val problem = mapper.readTree(response.contentAsByteArray)
 
         assertThat(response.status).isEqualTo(500)
