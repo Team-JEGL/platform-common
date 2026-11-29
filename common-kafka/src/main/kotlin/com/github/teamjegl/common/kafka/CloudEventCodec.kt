@@ -1,9 +1,11 @@
 package com.github.teamjegl.common.kafka
 
 import org.apache.kafka.clients.producer.ProducerRecord
+import tools.jackson.core.JacksonException
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.time.Instant
+import java.time.format.DateTimeParseException
 
 open class CloudEventCodec(
     private val mapper: JsonMapper,
@@ -29,7 +31,18 @@ open class CloudEventCodec(
         return mapper.writeValueAsBytes(attributes)
     }
 
-    open fun decode(value: ByteArray): CloudEvent {
+    open fun decode(value: ByteArray): CloudEvent =
+        try {
+            decodeEnvelope(value)
+        } catch (_: JacksonException) {
+            throw InvalidCloudEventException("Malformed CloudEvent JSON")
+        } catch (_: DateTimeParseException) {
+            throw InvalidCloudEventException("Invalid CloudEvent timestamp")
+        } catch (ex: IllegalArgumentException) {
+            throw InvalidCloudEventException(ex.message ?: "Invalid CloudEvent envelope")
+        }
+
+    private fun decodeEnvelope(value: ByteArray): CloudEvent {
         val json = mapper.readTree(value)
         require(json.isObject) { "CloudEvent must be a JSON object" }
         require(json.requiredString("specversion") == SPEC_VERSION) { "Unsupported CloudEvent specversion" }

@@ -65,7 +65,8 @@ UUID에 UTC 기준 Unix 밀리초가 들어갑니다. 같은 밀리초에 생성
 `content-type` 헤더를 설정합니다. 생산에는 `StringSerializer`와 `ByteArraySerializer`를,
 소비에는 각각 대응하는 역직렬화기를 사용합니다. 이벤트별 `data` 계약 검증은 생산 서비스에서 수행합니다.
 
-Spring Boot 기본 비트랜잭션 리스너 팩터리에 재시도와 DLT를 적용하려면 다음 설정을 사용합니다.
+KafkaTemplate이 있으면 Spring Boot 기본 비트랜잭션 리스너 팩터리에 재시도와 DLT가 적용됩니다.
+서비스에서 다음 속성으로 동작을 조정할 수 있습니다.
 
 ```yaml
 platform:
@@ -78,7 +79,9 @@ platform:
         dlt-suffix: .dlt
 ```
 
-활성화 기본값은 `false`이며 `max-retries`는 최초 호출 이후 추가 시도 횟수입니다.
+활성화 기본값은 `true`이며 `enabled: false`로 끌 수 있습니다.
+`max-retries`는 최초 호출 이후 추가 시도 횟수입니다. 코덱이 잘못된 이벤트를
+`InvalidCloudEventException`으로 거부하면 재시도 없이 DLT로 전달합니다.
 Kafka DLT는 원본 토픽과 같은 파티션 번호를 사용하므로 서비스에서 충분한 파티션과 쓰기 권한을 준비합니다.
 DLT 발행 실패는 복구 실패로 처리됩니다. 서비스에서 `CloudEventCodec`이나
 `CommonErrorHandler` 빈을 제공하면 해당 기본 빈을 대체합니다.

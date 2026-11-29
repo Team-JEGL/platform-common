@@ -1,6 +1,7 @@
 package com.github.teamjegl.common.web
 
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.slf4j.MDC
 import org.springframework.http.HttpStatus
@@ -34,6 +35,64 @@ class ProblemDetailsTest {
             assertThat(MDC.get("traceId")).isEqualTo(traceId)
         }
         assertThat(MDC.get("traceId")).isNull()
+    }
+
+    @Test
+    fun `uses a generated request trace for malformed and all zero traceparent values`() {
+        val invalid =
+            listOf(
+                "garbage",
+                "00-00000000000000000000000000000000-00f067aa0ba902b7-01",
+                "00-4bf92f3577b34da6a3ce929d0e0e4736-0000000000000000-01",
+            )
+
+        for (header in invalid) {
+            val request = MockHttpServletRequest("GET", "/resource").apply { addHeader("traceparent", header) }
+            val traceId = problemTraceId(request)
+
+            assertThat(traceId).matches("[0-9a-f]{32}").isNotIn(header.split('-'))
+            assertThat(problemTraceId(request)).isEqualTo(traceId)
+        }
+    }
+
+    @Test
+    fun `valid MDC trace takes precedence and is restored after the request`() {
+        val existingTrace = "2bf92f3577b34da6a3ce929d0e0e4736"
+        val request = MockHttpServletRequest("GET", "/resource")
+        MDC.put("traceId", existingTrace)
+        try {
+            ProblemTraceFilter().doFilter(request, MockHttpServletResponse()) { _, _ ->
+                assertThat(problemTraceId(request)).isEqualTo(existingTrace)
+                MDC.put("traceId", "temporary")
+            }
+            assertThat(MDC.get("traceId")).isEqualTo(existingTrace)
+        } finally {
+            MDC.remove("traceId")
+        }
+    }
+
+    @Test
+    fun `maps default status codes and rejects invalid custom problem parameters`() {
+        val problems = ProblemDetails()
+        val request = MockHttpServletRequest("GET", "/resource")
+        val codes =
+            listOf(
+                CommonErrorCode.AUTH_UNAUTHENTICATED,
+                CommonErrorCode.AUTH_FORBIDDEN,
+                CommonErrorCode.RESOURCE_CONFLICT,
+                CommonErrorCode.PRECONDITION_FAILED,
+                CommonErrorCode.RATE_LIMITED,
+                CommonErrorCode.DEPENDENCY_UNAVAILABLE,
+            )
+        for (code in codes) {
+            assertThat(problems.forStatus(code.httpStatus, request).properties).containsEntry("code", code.name)
+        }
+        assertThat(problems.forStatus(HttpStatus.BAD_GATEWAY, request).properties)
+            .containsEntry("code", "HTTP_SERVER_ERROR")
+        assertThatThrownBy { problems.create(200, "INVALID_STATUS", "Invalid", request) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+        assertThatThrownBy { problems.create(400, "invalid code", "Invalid", request) }
+            .isInstanceOf(IllegalArgumentException::class.java)
     }
 
     @Test

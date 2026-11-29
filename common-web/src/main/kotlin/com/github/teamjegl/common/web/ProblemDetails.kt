@@ -26,7 +26,7 @@ open class ProblemDetails {
         return ProblemDetail.forStatus(HttpStatusCode.valueOf(status)).apply {
             type = URI.create("urn:team-jegl:problem:" + code.lowercase(Locale.ROOT).replace('_', '-'))
             this.title = title
-            instance = URI.create(path)
+            instance = problemInstance(path)
             setProperty("code", code)
             setProperty("traceId", problemTraceId(request))
         }
@@ -58,6 +58,13 @@ open class ProblemDetails {
 
     private companion object {
         val errorCode = Regex("[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+")
+
+        fun problemInstance(path: String): URI =
+            try {
+                URI.create(path)
+            } catch (_: IllegalArgumentException) {
+                URI.create("/")
+            }
     }
 }
 

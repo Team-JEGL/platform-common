@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kover)
     `java-library`
     `maven-publish`
 }
@@ -14,9 +15,25 @@ dependencies {
     api(libs.jackson.databind)
     implementation(kotlin("reflect"))
     testImplementation(project(":common-test"))
+    testImplementation(libs.json.schema.validator)
     testImplementation(libs.spring.boot.test)
 }
 
 tasks.test {
     useJUnitPlatform()
+}
+
+kover {
+    useJacoco(libs.versions.jacoco.get())
+    reports {
+        verify {
+            rule {
+                minBound(80)
+            }
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(tasks.koverVerify)
 }

@@ -9,6 +9,7 @@ ktlint-engine = "1.8.0"
 detekt = "1.23.8"
 
 [libraries]
+json-schema-validator = { module = "com.networknt:json-schema-validator", version = "2.0.8" }
 spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
 spring-boot-starter-kafka = { module = "org.springframework.boot:spring-boot-starter-kafka" }
 spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }

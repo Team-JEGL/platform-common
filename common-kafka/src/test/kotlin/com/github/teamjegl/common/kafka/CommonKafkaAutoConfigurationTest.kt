@@ -24,11 +24,10 @@ class CommonKafkaAutoConfigurationTest {
     }
 
     @Test
-    fun `registers the bounded handler with the configured retry policy when enabled`() {
+    fun `registers the bounded handler by default with a Kafka template`() {
         context
             .withUserConfiguration(TemplateConfiguration::class.java)
             .withPropertyValues(
-                "platform.common.kafka.retry.enabled=true",
                 "platform.common.kafka.retry.max-retries=3",
                 "platform.common.kafka.retry.interval-ms=500",
                 "platform.common.kafka.retry.dlt-suffix=-dlt",
@@ -39,13 +38,22 @@ class CommonKafkaAutoConfigurationTest {
     }
 
     @Test
+    fun `backs off when retries are explicitly disabled`() {
+        context
+            .withUserConfiguration(TemplateConfiguration::class.java)
+            .withPropertyValues("platform.common.kafka.retry.enabled=false")
+            .run { assertThat(it).doesNotHaveBean(CommonErrorHandler::class.java) }
+    }
+
+    @Test
     fun `preserves a service error handler when the shared retry policy is enabled`() {
         context
-            .withUserConfiguration(CustomHandlerConfiguration::class.java)
+            .withUserConfiguration(TemplateConfiguration::class.java, CustomHandlerConfiguration::class.java)
             .withPropertyValues("platform.common.kafka.retry.enabled=true")
             .run {
                 assertThat(it).hasSingleBean(CommonErrorHandler::class.java)
                 assertThat(it).doesNotHaveBean(DefaultErrorHandler::class.java)
+                assertThat(it.getBean(CloudEventCodec::class.java)).isSameAs(it.getBean("customCodec"))
             }
     }
 
@@ -59,5 +67,8 @@ class CommonKafkaAutoConfigurationTest {
     class CustomHandlerConfiguration {
         @Bean
         fun customHandler(): CommonErrorHandler = mockk()
+
+        @Bean
+        fun customCodec(): CloudEventCodec = mockk()
     }
 }

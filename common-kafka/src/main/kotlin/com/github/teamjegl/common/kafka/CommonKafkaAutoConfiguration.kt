@@ -3,6 +3,7 @@ package com.github.teamjegl.common.kafka
 import org.apache.kafka.common.TopicPartition
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.AutoConfiguration
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.context.properties.EnableConfigurationProperties
@@ -16,7 +17,12 @@ import org.springframework.kafka.listener.DefaultErrorHandler
 import org.springframework.util.backoff.FixedBackOff
 import tools.jackson.databind.json.JsonMapper
 
-@AutoConfiguration(afterName = ["org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration"])
+@AutoConfiguration(
+    afterName = [
+        "org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration",
+        "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+    ],
+)
 class CommonKafkaAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
@@ -24,7 +30,13 @@ class CommonKafkaAutoConfiguration {
         CloudEventCodec(mapper.getIfUnique() ?: JsonMapper.builder().build())
 
     @Configuration(proxyBeanMethods = false)
-    @ConditionalOnProperty(prefix = "platform.common.kafka.retry", name = ["enabled"], havingValue = "true")
+    @ConditionalOnBean(KafkaTemplate::class)
+    @ConditionalOnProperty(
+        prefix = "platform.common.kafka.retry",
+        name = ["enabled"],
+        havingValue = "true",
+        matchIfMissing = true,
+    )
     @EnableConfigurationProperties(KafkaRetryProperties::class)
     class RetryConfiguration {
         @Bean
@@ -41,6 +53,7 @@ class CommonKafkaAutoConfiguration {
             recoverer.setVerifyPartition(false)
             recoverer.excludeHeader(HeadersToAdd.EX_MSG, HeadersToAdd.EX_STACKTRACE)
             return DefaultErrorHandler(recoverer, FixedBackOff(properties.intervalMs, properties.maxRetries)).apply {
+                addNotRetryableExceptions(InvalidCloudEventException::class.java)
                 setResetStateOnRecoveryFailure(false)
                 setResetStateOnExceptionChange(false)
             }

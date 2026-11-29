@@ -46,6 +46,40 @@ class CloudEventCodecTest {
     }
 
     @Test
+    fun `rejects malformed JSON and invalid envelope fields with a dedicated exception`() {
+        val json = codec.encode(event).decodeToString()
+        val invalid =
+            listOf(
+                "{",
+                "[]",
+                json.replace(""""specversion":"1.0",""", ""),
+                json.replace(""""specversion":"1.0"""", """"specversion":1"""),
+                json.replace("application/json", "text/plain"),
+                json.replace("2026-11-28T00:00:00Z", "2026-11-28T00:00:00+00:00"),
+                json.replace("2026-11-28T00:00:00Z", "invalidZ"),
+                json.replace("""{"score":10}""", "[]"),
+            )
+
+        for (value in invalid) {
+            assertThatThrownBy { codec.decode(value.toByteArray()) }
+                .isInstanceOf(InvalidCloudEventException::class.java)
+        }
+    }
+
+    @Test
+    fun `round trips tracing and correlation extensions`() {
+        val traced =
+            event.copy(
+                traceParent = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+                traceState = "vendor=value",
+                correlationId = event.id,
+                causationId = key,
+            )
+
+        assertThat(codec.decode(codec.encode(traced))).isEqualTo(traced)
+    }
+
+    @Test
     fun `rejects a partition key that differs from the subject aggregate ID`() {
         assertThatThrownBy { event.copy(partitionKey = event.id) }
             .isInstanceOf(IllegalArgumentException::class.java)
