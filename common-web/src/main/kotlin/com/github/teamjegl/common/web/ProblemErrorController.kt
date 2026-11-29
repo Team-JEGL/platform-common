@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@RequestMapping("${spring.web.error.path:${error.path:/error}}")
+@RequestMapping("\${spring.web.error.path:\${error.path:/error}}")
 class ProblemErrorController(
     private val problems: ProblemDetails,
 ) : ErrorController {
