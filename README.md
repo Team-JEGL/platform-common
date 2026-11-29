@@ -6,7 +6,9 @@ Team-JEGL 서비스에서 공유하는 Kotlin/JVM 기술 라이브러리입니�
 | --- | --- |
 | `common-bom` | 플랫폼 모듈의 버전을 맞추고 Spring Boot BOM을 가져옵니다. |
 | `common-core` | [RFC 9562 UUID v7](https://www.rfc-editor.org/rfc/rfc9562.html#section-5.7) 생성기를 제공합니다. |
+| `common-kafka` | CloudEvents 1.0 JSON 봉투와 Spring Kafka 재시도 및 DLT 설정을 제공합니다. |
 | `common-test` | 테스트용 JUnit Jupiter 6, AssertJ, MockK와 JUnit Platform Launcher를 제공합니다. |
+| `common-web` | Spring MVC의 Problem Details 오류 응답, 공통 코드, 요청 추적 ID를 제공합니다. |
 
 ## 빌드 및 검사
 
@@ -45,6 +47,41 @@ val id = idGenerator.next()
 
 UUID에 UTC 기준 Unix 밀리초가 들어갑니다. 같은 밀리초에 생성한 ID는 무작위 순서이며, 시계가 역행하면 ID의
 타임스탬프도 역행할 수 있습니다.
+
+## 웹 오류 응답
+
+`common-web`을 의존성에 추가하면 Spring MVC 예외와 서블릿 오류 디스패치에
+`application/problem+json`이 적용됩니다. `traceId`는 유효한 MDC 값 또는 수신
+`traceparent`를 사용하며 둘 다 없으면 새로 생성합니다. 요청 처리 중에는 같은 MDC 키를 사용합니다.
+서비스의 예외 처리기에서도 `ProblemDetails.create`로 공통 또는 서비스별 코드를 사용할 수
+있습니다. 서비스 빈으로 `ProblemDetails`, `ProblemTraceFilter`, `ProblemDetailsAdvice`,
+`ErrorController`를 재정의할 수 있습니다. 보안 필터가 직접 작성하는 응답과 OAuth/OIDC
+프로토콜 응답은 해당 서비스의 보안 구성에서 처리합니다.
+
+## Kafka 이벤트와 DLT
+
+`common-kafka`의 `CloudEventCodec`으로 `CloudEvent`를 인코딩하거나 디코딩할 수 있습니다.
+`toRecord(topic, event)`는 집계 ID를 Kafka 키로 사용하고 structured JSON 바이트와
+`content-type` 헤더를 설정합니다. 생산에는 `StringSerializer`와 `ByteArraySerializer`를,
+소비에는 각각 대응하는 역직렬화기를 사용합니다. 이벤트별 `data` 계약 검증은 생산 서비스에서 수행합니다.
+
+Spring Boot 기본 비트랜잭션 리스너 팩터리에 재시도와 DLT를 적용하려면 다음 설정을 사용합니다.
+
+```yaml
+platform:
+  common:
+    kafka:
+      retry:
+        enabled: true
+        max-retries: 2
+        interval-ms: 1000
+        dlt-suffix: .dlt
+```
+
+활성화 기본값은 `false`이며 `max-retries`는 최초 호출 이후 추가 시도 횟수입니다.
+Kafka DLT는 원본 토픽과 같은 파티션 번호를 사용하므로 서비스에서 충분한 파티션과 쓰기 권한을 준비합니다.
+DLT 발행 실패는 복구 실패로 처리됩니다. 서비스에서 `CloudEventCodec`이나
+`CommonErrorHandler` 빈을 제공하면 해당 기본 빈을 대체합니다.
 
 ## 버전 규칙
 

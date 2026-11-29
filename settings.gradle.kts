@@ -6,4 +6,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "platform-common"
-include("common-bom", "common-core", "common-test")
+include("common-bom", "common-core", "common-kafka", "common-test", "common-web")

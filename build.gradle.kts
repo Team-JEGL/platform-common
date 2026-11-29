@@ -31,7 +31,7 @@ val detekt =
         description = "Analyzes Kotlin sources with detekt's standalone parser."
         classpath = detektCli
         mainClass.set("io.gitlab.arturbosch.detekt.cli.Main")
-        args("--input", "common-core/src,common-test/src", "--build-upon-default-config")
+        args("--input", "common-core/src,common-kafka/src,common-test/src,common-web/src", "--build-upon-default-config")
     }
 
 tasks.check {
