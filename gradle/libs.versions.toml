@@ -1,0 +1,22 @@
+[versions]
+kotlin = "2.4.21"
+spring-boot = "4.2.0"
+mockk = "1.14.12"
+kover = "0.9.11"
+jacoco = "0.8.14"
+ktlint-gradle = "14.2.0"
+ktlint-engine = "1.8.0"
+detekt = "1.23.8"
+
+[libraries]
+spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+assertj = { module = "org.assertj:assertj-core" }
+mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
+detekt-cli = { module = "io.gitlab.arturbosch.detekt:detekt-cli", version.ref = "detekt" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-gradle" }
