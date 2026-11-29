@@ -60,9 +60,7 @@ open class CloudEventCodec(
             headers().add("content-type", CONTENT_TYPE.toByteArray(Charsets.UTF_8))
         }
 
-    private fun JsonNode.requiredString(field: String): String = requireNotNull(optionalString(field)) {
-        "CloudEvent $field is required"
-    }
+    private fun JsonNode.requiredString(key: String): String = requireNotNull(optionalString(key)) { "Missing $key" }
 
     private fun JsonNode.optionalString(field: String): String? {
         val node = path(field)
