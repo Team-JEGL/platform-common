@@ -2,7 +2,7 @@ name: Foundation CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'cez/**']
   push:
     branches: [main]
 
