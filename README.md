@@ -5,6 +5,7 @@ Team-JEGL 서비스에서 공유하는 Kotlin/JVM 기술 라이브러리입니�
 | 모듈 | 역할 |
 | --- | --- |
 | `common-bom` | 플랫폼 모듈의 버전을 맞추고 Spring Boot BOM을 가져옵니다. |
+| `common-contracts` | JSON Schema 2020-12 공통 계약 5종을 리소스 JAR로 제공합니다. |
 | `common-core` | [RFC 9562 UUID v7](https://www.rfc-editor.org/rfc/rfc9562.html#section-5.7) 생성기를 제공합니다. |
 | `common-kafka` | CloudEvents 1.0 JSON 봉투와 Spring Kafka 재시도 및 DLT 설정을 제공합니다. |
 | `common-test` | 테스트용 JUnit Jupiter 6, AssertJ, MockK와 JUnit Platform Launcher를 제공합니다. |
@@ -48,6 +49,36 @@ val id = idGenerator.next()
 UUID에 UTC 기준 Unix 밀리초가 들어갑니다. 같은 밀리초에 생성한 ID는 무작위 순서이며, 시계가 역행하면 ID의
 타임스탬프도 역행할 수 있습니다.
 
+## 공통 계약 스키마
+
+`com.github.teamjegl:common-contracts:1.0.0` JAR에는 아래 JSON Schema 2020-12 파일이
+`schemas/`에 들어 있습니다. 각 파일의 `$id`는
+`urn:team-jegl:contracts:platform-common:schema:<이름>:1.0.0` 형식입니다.
+
+| 계약 | JAR 리소스 |
+| --- | --- |
+| CloudEvent 봉투 | `schemas/cloudevent-envelope.schema.json` |
+| Problem Details | `schemas/problem-details.schema.json` |
+| PrincipalRef | `schemas/principal-ref.schema.json` |
+| ParticipationScope | `schemas/participation-scope.schema.json` |
+| ResourceRef | `schemas/resource-ref.schema.json` |
+
+`./gradlew :common-contracts:jar`를 실행하면
+`common-contracts/build/libs/common-contracts-1.0.0.jar`가 생성됩니다. 언어와 빌드 도구에 관계없이 JAR에서
+`schemas/`를 추출하거나 `common-contracts/src/main/resources/schemas/`의 파일을 직접 사용하세요.
+검증기에 필요한 파일을 `$id`로 등록한 뒤 `$ref`로 참조하고, UUID와 날짜 검증을 위해 format assertion을 활성화하세요.
+JVM에서 Maven 좌표로 가져오려면 `./gradlew :common-contracts:publishToMavenLocal`을 실행하고
+`mavenLocal()`을 등록한 뒤, 소비 프로젝트의 계약 검증 설정에 위 좌표를 추가하세요. JAR에는 스키마만 포함되며
+실행 시 의존성이 없습니다.
+
+CloudEvent 스키마는 생산자 봉투를 검증합니다. 이벤트별 `data` 스키마, Kafka Topic 및 키와 봉투 필드 사이의
+일치 여부는 생산 서비스에서 검증합니다. ResourceRef의 namespace와 type은 이름 패턴에 맞으면 추가할 수 있으며
+참조 대상의 존재 여부와 접근 권한은 소유 서비스에서 확인합니다.
+
+봉투와 Problem Details는 ai-team의 `contracts/common-platform/v0.1.0-draft/` 정제본에서 가져왔습니다.
+참조 스키마 3종은 ai-team PR #8의 `EVENT_CONTRACT_PLAN.md` 4.3절을 따릅니다.
+`./gradlew :common-contracts:test`로 계약 예시를 검증할 수 있습니다.
+
 ## 웹 오류 응답
 
 `common-web`을 의존성에 추가하면 Spring MVC 예외와 서블릿 오류 디스패치에
@@ -88,6 +119,6 @@ DLT 발행 실패는 복구 실패로 처리됩니다. 서비스에서 `CloudEve
 
 ## 버전 규칙
 
-모든 모듈은 `gradle.properties`의 `platformVersion`을 공유합니다. 릴리스에는 SemVer를 적용합니다. 호환되지 않는
+기술 라이브러리와 BOM은 `gradle.properties`의 `platformVersion`을 공유합니다. `common-contracts`는 스키마 계약 버전으로 관리합니다. 릴리스에는 SemVer를 적용합니다. 호환되지 않는
 공개 API 변경은 MAJOR, 호환되는 기능 추가는 MINOR, 호환되는 버그 수정은 PATCH를 올립니다.
 개발 중인 버전은 `-SNAPSHOT`을 붙입니다. 소비 프로젝트는 사용할 BOM 버전 하나를 지정합니다.
