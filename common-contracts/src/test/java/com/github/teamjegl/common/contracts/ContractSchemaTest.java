@@ -59,6 +59,8 @@ class ContractSchemaTest {
         "invalid-specversion-0.3, false, false",
         "invalid-type-without-version, false, false",
         "invalid-unknown-extension, false, false",
+        "invalid-unlisted-service, false, false",
+        "invalid-source-without-service-suffix, false, false",
     })
     void validatesCloudEventEnvelopeVersions(String example, boolean validInV100, boolean validInV110)
             throws IOException {
