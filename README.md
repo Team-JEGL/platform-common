@@ -51,27 +51,29 @@ UUID에 UTC 기준 Unix 밀리초가 들어갑니다. 같은 밀리초에 생성
 
 ## 공통 계약 스키마
 
-`com.github.teamjegl:common-contracts:1.0.0` JAR에는 아래 JSON Schema 2020-12 파일이
+`com.github.teamjegl:common-contracts:1.1.0` JAR에는 아래 JSON Schema 2020-12 파일이
 `schemas/`에 들어 있습니다. 각 파일의 `$id`는
-`urn:team-jegl:contracts:platform-common:schema:<이름>:1.0.0` 형식입니다.
+`urn:team-jegl:contracts:platform-common:schema:<이름>:<스키마 버전>` 형식입니다.
 
-| 계약 | JAR 리소스 |
-| --- | --- |
-| CloudEvent 봉투 | `schemas/cloudevent-envelope.schema.json` |
-| Problem Details | `schemas/problem-details.schema.json` |
-| PrincipalRef | `schemas/principal-ref.schema.json` |
-| ParticipationScope | `schemas/participation-scope.schema.json` |
-| ResourceRef | `schemas/resource-ref.schema.json` |
+| 계약 | 스키마 버전 | JAR 리소스 |
+| --- | --- | --- |
+| CloudEvent 봉투 | 1.0.0 | `schemas/cloudevent-envelope.schema.json` |
+| CloudEvent 봉투 | 1.1.0 | `schemas/cloudevent-envelope-1.1.0.schema.json` |
+| Problem Details | 1.0.0 | `schemas/problem-details.schema.json` |
+| PrincipalRef | 1.0.0 | `schemas/principal-ref.schema.json` |
+| ParticipationScope | 1.0.0 | `schemas/participation-scope.schema.json` |
+| ResourceRef | 1.0.0 | `schemas/resource-ref.schema.json` |
 
 `./gradlew :common-contracts:jar`를 실행하면
-`common-contracts/build/libs/common-contracts-1.0.0.jar`가 생성됩니다. 언어와 빌드 도구에 관계없이 JAR에서
+`common-contracts/build/libs/common-contracts-1.1.0.jar`가 생성됩니다. 언어와 빌드 도구에 관계없이 JAR에서
 `schemas/`를 추출하거나 `common-contracts/src/main/resources/schemas/`의 파일을 직접 사용하세요.
 검증기에 필요한 파일을 `$id`로 등록한 뒤 `$ref`로 참조하고, UUID와 날짜 검증을 위해 format assertion을 활성화하세요.
 JVM에서 Maven 좌표로 가져오려면 `./gradlew :common-contracts:publishToMavenLocal`을 실행하고
 `mavenLocal()`을 등록한 뒤, 소비 프로젝트의 계약 검증 설정에 위 좌표를 추가하세요. JAR에는 스키마만 포함되며
 실행 시 의존성이 없습니다.
 
-CloudEvent 스키마는 생산자 봉투를 검증합니다. 이벤트별 `data` 스키마, Kafka Topic 및 키와 봉투 필드 사이의
+CloudEvent 스키마는 생산자 봉투를 검증합니다. 1.1.0은 social-service와 content-service의 `source`와 `type`을 허용합니다.
+이벤트별 `data` 스키마, Kafka Topic 및 키와 봉투 필드 사이의
 일치 여부는 생산 서비스에서 검증합니다. ResourceRef의 namespace와 type은 이름 패턴에 맞으면 추가할 수 있으며
 참조 대상의 존재 여부와 접근 권한은 소유 서비스에서 확인합니다.
 
@@ -122,3 +124,6 @@ DLT 발행 실패는 복구 실패로 처리됩니다. 서비스에서 `CloudEve
 기술 라이브러리와 BOM은 `gradle.properties`의 `platformVersion`을 공유합니다. `common-contracts`는 스키마 계약 버전으로 관리합니다. 릴리스에는 SemVer를 적용합니다. 호환되지 않는
 공개 API 변경은 MAJOR, 호환되는 기능 추가는 MINOR, 호환되는 버그 수정은 PATCH를 올립니다.
 개발 중인 버전은 `-SNAPSHOT`을 붙입니다. 소비 프로젝트는 사용할 BOM 버전 하나를 지정합니다.
+
+새 스키마 버전을 추가할 때는 기존 파일과 `$id`를 보존하고, 버전이 명시된 파일명과 고유한 `$id`로 새 스키마를 추가합니다.
+`common-contracts` 모듈 버전을 SemVer에 따라 올리고, JAR에 두 스키마 버전을 함께 포함합니다.

@@ -46,8 +46,32 @@ class ContractSchemaTest {
         "resource-ref, invalid-extra-property, false",
     })
     void validatesExamples(String contract, String example, boolean valid) throws IOException {
-        var schema = REGISTRY.getSchema(readResource("/schemas/" + contract + ".schema.json"));
-        var json = readResource("/examples/" + contract + "/" + example + ".json");
+        validatesExample(contract, contract, example, valid);
+    }
+
+    @ParameterizedTest(name = "CloudEvent envelope 1.1.0/{0}")
+    @CsvSource({
+        "valid-challenge-completed, true, true",
+        "valid-badge-awarded, true, true",
+        "valid-social-group-created, false, true",
+        "valid-content-item-registered, false, true",
+        "invalid-event-id-uuid-v4, false, false",
+        "invalid-specversion-0.3, false, false",
+        "invalid-type-without-version, false, false",
+        "invalid-unknown-extension, false, false",
+        "invalid-unlisted-service, false, false",
+        "invalid-source-without-service-suffix, false, false",
+    })
+    void validatesCloudEventEnvelopeVersions(String example, boolean validInV100, boolean validInV110)
+            throws IOException {
+        validatesExample("cloudevent-envelope", "cloudevent-envelope", example, validInV100);
+        validatesExample("cloudevent-envelope-1.1.0", "cloudevent-envelope", example, validInV110);
+    }
+
+    private static void validatesExample(String schemaName, String exampleDirectory, String example, boolean valid)
+            throws IOException {
+        var schema = REGISTRY.getSchema(readResource("/schemas/" + schemaName + ".schema.json"));
+        var json = readResource("/examples/" + exampleDirectory + "/" + example + ".json");
         var errors = schema.validate(json, InputFormat.JSON, context ->
                 context.executionConfig(config -> config.formatAssertionsEnabled(true)));
 
