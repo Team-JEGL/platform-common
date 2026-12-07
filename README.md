@@ -51,7 +51,7 @@ UUID에 UTC 기준 Unix 밀리초가 들어갑니다. 같은 밀리초에 생성
 
 ## 공통 계약 스키마
 
-`com.github.teamjegl:common-contracts:1.2.0` JAR에는 아래 JSON Schema 2020-12 파일이
+`com.github.teamjegl:common-contracts:1.3.0` JAR에는 아래 JSON Schema 2020-12 파일이
 `schemas/`에 들어 있습니다. 각 파일의 `$id`는
 `urn:team-jegl:contracts:platform-common:schema:<이름>:<스키마 버전>` 형식입니다.
 
@@ -60,6 +60,7 @@ UUID에 UTC 기준 Unix 밀리초가 들어갑니다. 같은 밀리초에 생성
 | CloudEvent 봉투 | 1.0.0 | `schemas/cloudevent-envelope.schema.json` |
 | CloudEvent 봉투 | 1.1.0 | `schemas/cloudevent-envelope-1.1.0.schema.json` |
 | CloudEvent 봉투 | 1.2.0 | `schemas/cloudevent-envelope-1.2.0.schema.json` |
+| CloudEvent 봉투 | 1.3.0 | `schemas/cloudevent-envelope-1.3.0.schema.json` |
 | Problem Details | 1.0.0 | `schemas/problem-details.schema.json` |
 | PrincipalRef | 1.0.0 | `schemas/principal-ref.schema.json` |
 | ParticipationScope | 1.0.0 | `schemas/participation-scope.schema.json` |
@@ -67,15 +68,16 @@ UUID에 UTC 기준 Unix 밀리초가 들어갑니다. 같은 밀리초에 생성
 | ResourcePublication | 1.0.0 | `schemas/resource-publication-1.0.0.schema.json` |
 
 `./gradlew :common-contracts:jar`를 실행하면
-`common-contracts/build/libs/common-contracts-1.2.0.jar`가 생성됩니다. 언어와 빌드 도구에 관계없이 JAR에서
+`common-contracts/build/libs/common-contracts-1.3.0.jar`가 생성됩니다. 언어와 빌드 도구에 관계없이 JAR에서
 `schemas/`를 추출하거나 `common-contracts/src/main/resources/schemas/`의 파일을 직접 사용하세요.
 검증기에 필요한 파일을 `$id`로 등록한 뒤 `$ref`로 참조하고, UUID와 날짜 검증을 위해 format assertion을 활성화하세요.
 JVM에서 Maven 좌표로 가져오려면 `./gradlew :common-contracts:publishToMavenLocal`을 실행하고
 `mavenLocal()`을 등록한 뒤, 소비 프로젝트의 계약 검증 설정에 위 좌표를 추가하세요. JAR에는 스키마만 포함되며
 실행 시 의존성이 없습니다.
 
-CloudEvent 스키마는 생산자 봉투를 검증합니다. 1.1.0은 social-service와 content-service의 `source`와 `type`을 허용합니다.
-1.2.0은 여기에 community-service를 추가합니다.
+CloudEvent 스키마는 생산자 봉투를 검증합니다. 1.1.0은 auth, user, social, content, challenge,
+reward, badge, notification의 `source`와 `type`을 허용합니다. 1.2.0은 여기에 community를 추가합니다.
+1.3.0은 1.2.0의 허용 범위에 `/asset-service`와 `asset.<aggregate>.<event>.v<N>`을 추가합니다.
 이벤트별 `data` 스키마, Kafka Topic 및 키와 봉투 필드 사이의
 일치 여부는 생산 서비스에서 검증합니다. ResourceRef의 namespace와 type은 이름 패턴에 맞으면 추가할 수 있으며
 참조 대상의 존재 여부와 접근 권한은 소유 서비스에서 확인합니다.
