@@ -52,27 +52,34 @@ class ContractSchemaTest {
 
     @ParameterizedTest(name = "CloudEvent envelope versions/{0}")
     @CsvSource({
-        "valid-challenge-completed, true, true, true",
-        "valid-badge-awarded, true, true, true",
-        "valid-social-group-created, false, true, true",
-        "valid-content-item-registered, false, true, true",
-        "valid-existing-social-follow-created, false, true, true",
-        "valid-community-space-created, false, false, true",
-        "invalid-community-source-under-1.1.0, false, false, true",
-        "invalid-community-type-under-1.1.0, false, false, true",
-        "invalid-event-id-uuid-v4, false, false, false",
-        "invalid-specversion-0.3, false, false, false",
-        "invalid-type-without-version, false, false, false",
-        "invalid-unknown-extension, false, false, false",
-        "invalid-unlisted-service, false, false, false",
-        "invalid-source-without-service-suffix, false, false, false",
+        "valid-challenge-completed, true, true, true, true",
+        "valid-badge-awarded, true, true, true, true",
+        "valid-social-group-created, false, true, true, true",
+        "valid-content-item-registered, false, true, true, true",
+        "valid-existing-social-follow-created, false, true, true, true",
+        "valid-community-space-created, false, false, true, true",
+        "invalid-community-source-under-1.1.0, false, false, true, true",
+        "invalid-community-type-under-1.1.0, false, false, true, true",
+        "invalid-event-id-uuid-v4, false, false, false, false",
+        "invalid-specversion-0.3, false, false, false, false",
+        "invalid-type-without-version, false, false, false, false",
+        "invalid-unknown-extension, false, false, false, false",
+        "invalid-unlisted-service, false, false, false, false",
+        "invalid-source-without-service-suffix, false, false, false, false",
+        "valid-asset-reservation-changed, false, false, false, true",
+        "valid-asset-wallet-credited, false, false, false, true",
+        "valid-asset-source-under-1.3.0, false, false, false, true",
+        "valid-asset-type-under-1.3.0, false, false, false, true",
+        "invalid-unlisted-source, false, false, false, false",
+        "invalid-unlisted-type, false, false, false, false",
     })
     void validatesCloudEventEnvelopeVersions(
-            String example, boolean validInV100, boolean validInV110, boolean validInV120)
+            String example, boolean validInV100, boolean validInV110, boolean validInV120, boolean validInV130)
             throws IOException {
         validatesExample("cloudevent-envelope", "cloudevent-envelope", example, validInV100);
         validatesExample("cloudevent-envelope-1.1.0", "cloudevent-envelope", example, validInV110);
         validatesExample("cloudevent-envelope-1.2.0", "cloudevent-envelope", example, validInV120);
+        validatesExample("cloudevent-envelope-1.3.0", "cloudevent-envelope", example, validInV130);
     }
 
     @ParameterizedTest(name = "resource-publication/{0}")
