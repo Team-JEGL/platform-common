@@ -5,7 +5,7 @@ Team-JEGL 서비스에서 공유하는 Kotlin/JVM 기술 라이브러리입니�
 | 모듈 | 역할 |
 | --- | --- |
 | `common-bom` | 플랫폼 모듈의 버전을 맞추고 Spring Boot BOM을 가져옵니다. |
-| `common-contracts` | JSON Schema 2020-12 공통 계약 5종을 리소스 JAR로 제공합니다. |
+| `common-contracts` | JSON Schema 2020-12 공통 계약을 리소스 JAR로 제공합니다. |
 | `common-core` | [RFC 9562 UUID v7](https://www.rfc-editor.org/rfc/rfc9562.html#section-5.7) 생성기를 제공합니다. |
 | `common-kafka` | CloudEvents 1.0 JSON 봉투와 Spring Kafka 재시도 및 DLT 설정을 제공합니다. |
 | `common-test` | 테스트용 JUnit Jupiter 6, AssertJ, MockK와 JUnit Platform Launcher를 제공합니다. |
@@ -51,7 +51,7 @@ UUID에 UTC 기준 Unix 밀리초가 들어갑니다. 같은 밀리초에 생성
 
 ## 공통 계약 스키마
 
-`com.github.teamjegl:common-contracts:1.1.0` JAR에는 아래 JSON Schema 2020-12 파일이
+`com.github.teamjegl:common-contracts:1.2.0` JAR에는 아래 JSON Schema 2020-12 파일이
 `schemas/`에 들어 있습니다. 각 파일의 `$id`는
 `urn:team-jegl:contracts:platform-common:schema:<이름>:<스키마 버전>` 형식입니다.
 
@@ -59,13 +59,15 @@ UUID에 UTC 기준 Unix 밀리초가 들어갑니다. 같은 밀리초에 생성
 | --- | --- | --- |
 | CloudEvent 봉투 | 1.0.0 | `schemas/cloudevent-envelope.schema.json` |
 | CloudEvent 봉투 | 1.1.0 | `schemas/cloudevent-envelope-1.1.0.schema.json` |
+| CloudEvent 봉투 | 1.2.0 | `schemas/cloudevent-envelope-1.2.0.schema.json` |
 | Problem Details | 1.0.0 | `schemas/problem-details.schema.json` |
 | PrincipalRef | 1.0.0 | `schemas/principal-ref.schema.json` |
 | ParticipationScope | 1.0.0 | `schemas/participation-scope.schema.json` |
 | ResourceRef | 1.0.0 | `schemas/resource-ref.schema.json` |
+| ResourcePublication | 1.0.0 | `schemas/resource-publication-1.0.0.schema.json` |
 
 `./gradlew :common-contracts:jar`를 실행하면
-`common-contracts/build/libs/common-contracts-1.1.0.jar`가 생성됩니다. 언어와 빌드 도구에 관계없이 JAR에서
+`common-contracts/build/libs/common-contracts-1.2.0.jar`가 생성됩니다. 언어와 빌드 도구에 관계없이 JAR에서
 `schemas/`를 추출하거나 `common-contracts/src/main/resources/schemas/`의 파일을 직접 사용하세요.
 검증기에 필요한 파일을 `$id`로 등록한 뒤 `$ref`로 참조하고, UUID와 날짜 검증을 위해 format assertion을 활성화하세요.
 JVM에서 Maven 좌표로 가져오려면 `./gradlew :common-contracts:publishToMavenLocal`을 실행하고
@@ -73,9 +75,22 @@ JVM에서 Maven 좌표로 가져오려면 `./gradlew :common-contracts:publishTo
 실행 시 의존성이 없습니다.
 
 CloudEvent 스키마는 생산자 봉투를 검증합니다. 1.1.0은 social-service와 content-service의 `source`와 `type`을 허용합니다.
+1.2.0은 여기에 community-service를 추가합니다.
 이벤트별 `data` 스키마, Kafka Topic 및 키와 봉투 필드 사이의
 일치 여부는 생산 서비스에서 검증합니다. ResourceRef의 namespace와 type은 이름 패턴에 맞으면 추가할 수 있으며
 참조 대상의 존재 여부와 접근 권한은 소유 서비스에서 확인합니다.
+
+ResourcePublication 검증에는 PrincipalRef와 ResourceRef 1.0.0을 각각의 `$id`로 등록합니다.
+기존 user Q-04 enum은 D-V41-09에 따라 다음과 같이 매핑합니다.
+
+| Q-04 값 | 공통 `visibility` | `audienceScopeRef.kind` | `homeSpaceRef` |
+| --- | --- | --- | --- |
+| `PUBLIC` | `PUBLIC` | `GLOBAL` | `null` |
+| `FOLLOWERS` | `RESTRICTED` | `FOLLOWERS` | `null` |
+| `PRIVATE` | `PRIVATE` | `SELF` | 생략 |
+
+매핑 뒤에도 비로그인 비노출과 검색 끄기를 적용합니다. 실제 공개 범위는 소유 서비스가
+원본 공간의 공개 상한, 대상 범위, 접근 권한의 교집합으로 판정합니다.
 
 봉투와 Problem Details는 ai-team의 `contracts/common-platform/v0.1.0-draft/` 정제본에서 가져왔습니다.
 참조 스키마 3종은 ai-team PR #8의 `EVENT_CONTRACT_PLAN.md` 4.3절을 따릅니다.

@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -49,28 +50,70 @@ class ContractSchemaTest {
         validatesExample(contract, contract, example, valid);
     }
 
-    @ParameterizedTest(name = "CloudEvent envelope 1.1.0/{0}")
+    @ParameterizedTest(name = "CloudEvent envelope versions/{0}")
     @CsvSource({
-        "valid-challenge-completed, true, true",
-        "valid-badge-awarded, true, true",
-        "valid-social-group-created, false, true",
-        "valid-content-item-registered, false, true",
-        "invalid-event-id-uuid-v4, false, false",
-        "invalid-specversion-0.3, false, false",
-        "invalid-type-without-version, false, false",
-        "invalid-unknown-extension, false, false",
-        "invalid-unlisted-service, false, false",
-        "invalid-source-without-service-suffix, false, false",
+        "valid-challenge-completed, true, true, true",
+        "valid-badge-awarded, true, true, true",
+        "valid-social-group-created, false, true, true",
+        "valid-content-item-registered, false, true, true",
+        "valid-existing-social-follow-created, false, true, true",
+        "valid-community-space-created, false, false, true",
+        "invalid-community-source-under-1.1.0, false, false, true",
+        "invalid-community-type-under-1.1.0, false, false, true",
+        "invalid-event-id-uuid-v4, false, false, false",
+        "invalid-specversion-0.3, false, false, false",
+        "invalid-type-without-version, false, false, false",
+        "invalid-unknown-extension, false, false, false",
+        "invalid-unlisted-service, false, false, false",
+        "invalid-source-without-service-suffix, false, false, false",
     })
-    void validatesCloudEventEnvelopeVersions(String example, boolean validInV100, boolean validInV110)
+    void validatesCloudEventEnvelopeVersions(
+            String example, boolean validInV100, boolean validInV110, boolean validInV120)
             throws IOException {
         validatesExample("cloudevent-envelope", "cloudevent-envelope", example, validInV100);
         validatesExample("cloudevent-envelope-1.1.0", "cloudevent-envelope", example, validInV110);
+        validatesExample("cloudevent-envelope-1.2.0", "cloudevent-envelope", example, validInV120);
+    }
+
+    @ParameterizedTest(name = "resource-publication/{0}")
+    @CsvSource({
+        "valid-q04-public-maps-to-public-global, true",
+        "valid-q04-followers-maps-to-restricted-followers, true",
+        "valid-q04-private-maps-to-private-self, true",
+        "valid-channel-data-public-in-channel, true",
+        "valid-crew-via-group-alias, true",
+        "valid-legacy-social-group-ref, true",
+        "valid-restricted-custom-in-channel, true",
+        "invalid-channel-audience-without-spaceref, false",
+        "invalid-global-audience-with-spaceref, false",
+        "invalid-missing-policy-version, false",
+        "invalid-private-with-global-audience, false",
+        "invalid-public-with-followers, false",
+        "invalid-q04-value-used-as-visibility, false",
+        "invalid-self-audience-but-public, false",
+        "invalid-social-namespace-space-type, false",
+        "invalid-space-ref-non-uuid7, false",
+    })
+    void validatesResourcePublication(String example, boolean valid) throws IOException {
+        var references = Map.of(
+                "urn:team-jegl:contracts:platform-common:schema:principal-ref:1.0.0",
+                readResource("/schemas/principal-ref.schema.json"),
+                "urn:team-jegl:contracts:platform-common:schema:resource-ref:1.0.0",
+                readResource("/schemas/resource-ref.schema.json"));
+        var registry = SchemaRegistry.withDefaultDialect(
+                SpecificationVersion.DRAFT_2020_12, builder -> builder.schemas(references));
+        validatesExample(registry, "resource-publication-1.0.0", "resource-publication", example, valid);
     }
 
     private static void validatesExample(String schemaName, String exampleDirectory, String example, boolean valid)
             throws IOException {
-        var schema = REGISTRY.getSchema(readResource("/schemas/" + schemaName + ".schema.json"));
+        validatesExample(REGISTRY, schemaName, exampleDirectory, example, valid);
+    }
+
+    private static void validatesExample(
+            SchemaRegistry registry, String schemaName, String exampleDirectory, String example, boolean valid)
+            throws IOException {
+        var schema = registry.getSchema(readResource("/schemas/" + schemaName + ".schema.json"));
         var json = readResource("/examples/" + exampleDirectory + "/" + example + ".json");
         var errors = schema.validate(json, InputFormat.JSON, context ->
                 context.executionConfig(config -> config.formatAssertionsEnabled(true)));
