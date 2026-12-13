@@ -74,14 +74,10 @@ class ContractSchemaTest {
         "invalid-unlisted-type, false, false, false, false, false",
         "valid-activity-record-created, false, false, false, false, true",
         "valid-activity-record-verified, false, false, false, false, true",
+        "valid-activity-record-corrected, false, false, false, false, true",
         "valid-activity-source-under-1.4.0, false, false, false, false, true",
         "valid-activity-type-under-1.4.0, false, false, false, false, true",
-        "valid-ai-agent-created, false, false, false, false, true",
-        "valid-ai-task-state-changed, false, false, false, false, true",
-        "valid-ai-agent-source-under-1.4.0, false, false, false, false, true",
-        "valid-ai-type-under-1.4.0, false, false, false, false, true",
-        "invalid-ai-source-without-agent, false, false, false, false, false",
-        "invalid-ai-agent-type-domain, false, false, false, false, false",
+        "invalid-activity-typo-source, false, false, false, false, false",
     })
     void validatesCloudEventEnvelopeVersions(
             String example,

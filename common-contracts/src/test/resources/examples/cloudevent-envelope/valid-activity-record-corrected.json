@@ -1,0 +1,14 @@
+{
+  "specversion": "1.0",
+  "id": "01a22161-fe80-7000-8000-0000000ee505",
+  "source": "/activity-service",
+  "type": "activity.record.corrected.v1",
+  "subject": "record/01a22161-fe80-7000-8000-00000000f301",
+  "time": "2026-12-14T00:02:00Z",
+  "datacontenttype": "application/json",
+  "dataschema": "urn:team-jegl:contracts:activity-service:event:activity.record.corrected.v1",
+  "partitionkey": "01a22161-fe80-7000-8000-00000000f301",
+  "correlationid": "01a22161-fe80-7000-8000-0000000ee501",
+  "causationid": "01a22161-fe80-7000-8000-0000000ee502",
+  "data": {}
+}

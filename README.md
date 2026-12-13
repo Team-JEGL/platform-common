@@ -79,7 +79,7 @@ JVM에서 Maven 좌표로 가져오려면 `./gradlew :common-contracts:publishTo
 CloudEvent 스키마는 생산자 봉투를 검증합니다. 1.1.0은 auth, user, social, content, challenge,
 reward, badge, notification의 `source`와 `type`을 허용합니다. 1.2.0은 여기에 community를 추가합니다.
 1.3.0은 1.2.0의 허용 범위에 `/asset-service`와 `asset.<aggregate>.<event>.v<N>`을 추가합니다.
-1.4.0은 1.3.0의 허용 범위에 `/activity-service`·`/ai-agent-service`와 `activity.<aggregate>.<event>.v<N>`·`ai.<aggregate>.<event>.v<N>`을 추가합니다.
+1.4.0은 1.3.0의 허용 범위에 `/activity-service`와 `activity.<aggregate>.<event>.v<N>`을 추가합니다.
 이벤트별 `data` 스키마, Kafka Topic 및 키와 봉투 필드 사이의
 일치 여부는 생산 서비스에서 검증합니다. ResourceRef의 namespace와 type은 이름 패턴에 맞으면 추가할 수 있으며
 참조 대상의 존재 여부와 접근 권한은 소유 서비스에서 확인합니다.

@@ -26,12 +26,12 @@
     },
     "source": {
       "type": "string",
-      "pattern": "^/(auth|user|social|content|community|asset|activity|ai-agent|challenge|reward|badge|notification)-service$",
+      "pattern": "^/(auth|user|social|content|community|asset|activity|challenge|reward|badge|notification)-service$",
       "description": "생산 서비스. 서비스 경계와 1:1"
     },
     "type": {
       "type": "string",
-      "pattern": "^(auth|user|social|content|community|asset|activity|ai|challenge|reward|badge|notification)\\.[a-z]+(-[a-z]+)*\\.[a-z]+(-[a-z]+)*\\.v[1-9][0-9]*$",
+      "pattern": "^(auth|user|social|content|community|asset|activity|challenge|reward|badge|notification)\\.[a-z]+(-[a-z]+)*\\.[a-z]+(-[a-z]+)*\\.v[1-9][0-9]*$",
       "description": "<domain>.<aggregate>.<event>.v<N>"
     },
     "subject": {
