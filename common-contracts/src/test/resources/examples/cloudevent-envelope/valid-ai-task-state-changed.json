@@ -1,0 +1,14 @@
+{
+  "specversion": "1.0",
+  "id": "01a22161-fe80-7000-8000-0000000ee506",
+  "source": "/ai-agent-service",
+  "type": "ai.task.state-changed.v1",
+  "subject": "task/01a22161-fe80-7000-8000-00000000f402",
+  "time": "2026-12-14T00:02:00Z",
+  "datacontenttype": "application/json",
+  "dataschema": "urn:team-jegl:contracts:ai-agent-service:event:ai.task.state-changed.v1",
+  "partitionkey": "01a22161-fe80-7000-8000-00000000f402",
+  "correlationid": "01a22161-fe80-7000-8000-0000000ee505",
+  "causationid": "01a22161-fe80-7000-8000-0000000ee505",
+  "data": {}
+}

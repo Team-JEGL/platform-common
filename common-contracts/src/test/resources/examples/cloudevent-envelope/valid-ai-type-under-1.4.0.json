@@ -1,0 +1,13 @@
+{
+  "specversion": "1.0",
+  "id": "01a22161-fe80-7000-8000-0000000ee508",
+  "source": "/community-service",
+  "type": "ai.agent.created.v1",
+  "subject": "agent/01a22161-fe80-7000-8000-00000000f401",
+  "time": "2026-12-14T00:00:00Z",
+  "datacontenttype": "application/json",
+  "dataschema": "urn:team-jegl:contracts:ai-agent-service:event:ai.agent.created.v1",
+  "partitionkey": "01a22161-fe80-7000-8000-00000000f401",
+  "correlationid": "01a22161-fe80-7000-8000-0000000ee508",
+  "data": {}
+}
