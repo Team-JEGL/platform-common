@@ -103,6 +103,9 @@ ResourcePublication 검증에는 PrincipalRef와 ResourceRef 1.0.0을 각각의 
 참조 스키마 3종은 ai-team PR #8의 `EVENT_CONTRACT_PLAN.md` 4.3절을 따릅니다.
 `./gradlew :common-contracts:test`로 계약 예시를 검증할 수 있습니다.
 
+`common-contracts/drafts/`에는 검토 중인 이벤트 계약 초안이 있습니다. 테스트에서는 검증하지만 JAR에는 포함하지 않습니다.
+현재 초안은 칭호 회수 이벤트 `title.award.revoked.v1`입니다(`drafts/events/title.award.revoked.v1.md`).
+
 ## 웹 오류 응답
 
 `common-web`을 의존성에 추가하면 Spring MVC 예외와 서블릿 오류 디스패치에
