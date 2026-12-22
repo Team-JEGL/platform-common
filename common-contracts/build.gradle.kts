@@ -11,6 +11,13 @@ java {
     }
 }
 
+sourceSets {
+    test {
+        // Draft event contracts are validated by tests but are not packaged into the JAR.
+        resources.srcDir("drafts")
+    }
+}
+
 dependencies {
     testImplementation(platform(libs.spring.boot.bom))
     testImplementation(libs.junit.jupiter)

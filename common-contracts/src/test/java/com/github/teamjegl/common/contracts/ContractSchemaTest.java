@@ -79,6 +79,7 @@ class ContractSchemaTest {
         "valid-activity-type-under-1.4.0, false, false, false, false, true, true",
         "invalid-activity-typo-source, false, false, false, false, false, false",
         "valid-title-award-granted, false, false, false, false, false, true",
+        "valid-title-award-revoked, false, false, false, false, false, true",
         "invalid-title-service-source, false, false, false, false, false, false",
         "invalid-ai-source-under-1.5.0, false, false, false, false, false, false",
         "invalid-ai-type-under-1.5.0, false, false, false, false, false, false",
@@ -128,6 +129,35 @@ class ContractSchemaTest {
         var registry = SchemaRegistry.withDefaultDialect(
                 SpecificationVersion.DRAFT_2020_12, builder -> builder.schemas(references));
         validatesExample(registry, "resource-publication-1.0.0", "resource-publication", example, valid);
+    }
+
+    @ParameterizedTest(name = "title.award.revoked.v1 draft/{0}")
+    @CsvSource({
+        "valid-operator-revoked, true",
+        "valid-policy-violation, true",
+        "valid-definition-deactivated-with-causation, true",
+        "invalid-free-text-reason, false",
+        "invalid-unlisted-reason-code, false",
+        "invalid-version-1, false",
+        "invalid-missing-revocation-id, false",
+        "invalid-missing-award-id, false",
+        "invalid-revoked-at-not-utc, false",
+        "invalid-title-service-source, false",
+        "invalid-granted-type, false",
+        "invalid-causationid, false",
+    })
+    void validatesTitleAwardRevokedDraft(String example, boolean valid) throws IOException {
+        var references = Map.of(
+                "urn:team-jegl:contracts:platform-common:schema:cloudevent-envelope:1.5.0",
+                readResource("/schemas/cloudevent-envelope-1.5.0.schema.json"));
+        var registry = SchemaRegistry.withDefaultDialect(
+                SpecificationVersion.DRAFT_2020_12, builder -> builder.schemas(references));
+        var schema = registry.getSchema(readResource("/events/title.award.revoked.v1.schema.json"));
+        var json = readResource("/examples/title.award.revoked.v1/" + example + ".json");
+        var errors = schema.validate(json, InputFormat.JSON, context ->
+                context.executionConfig(config -> config.formatAssertionsEnabled(true)));
+
+        assertEquals(valid, errors.isEmpty(), errors::toString);
     }
 
     private static void validatesExample(String schemaName, String exampleDirectory, String example, boolean valid)
