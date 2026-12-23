@@ -3,6 +3,7 @@ package com.github.teamjegl.common.contracts;
 import com.networknt.schema.InputFormat;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -12,6 +13,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ContractSchemaTest {
     private static final SchemaRegistry REGISTRY =
@@ -131,7 +133,7 @@ class ContractSchemaTest {
         validatesExample(registry, "resource-publication-1.0.0", "resource-publication", example, valid);
     }
 
-    @ParameterizedTest(name = "title.award.revoked.v1 draft/{0}")
+    @ParameterizedTest(name = "title.award.revoked.v1/{0}")
     @CsvSource({
         "valid-operator-revoked, true",
         "valid-policy-violation, true",
@@ -146,18 +148,29 @@ class ContractSchemaTest {
         "invalid-granted-type, false",
         "invalid-causationid, false",
     })
-    void validatesTitleAwardRevokedDraft(String example, boolean valid) throws IOException {
+    void validatesTitleAwardRevoked(String example, boolean valid) throws IOException {
         var references = Map.of(
                 "urn:team-jegl:contracts:platform-common:schema:cloudevent-envelope:1.5.0",
                 readResource("/schemas/cloudevent-envelope-1.5.0.schema.json"));
         var registry = SchemaRegistry.withDefaultDialect(
                 SpecificationVersion.DRAFT_2020_12, builder -> builder.schemas(references));
-        var schema = registry.getSchema(readResource("/events/title.award.revoked.v1.schema.json"));
+        var schema = registry.getSchema(readResource("/schemas/events/title.award.revoked.v1.schema.json"));
         var json = readResource("/examples/title.award.revoked.v1/" + example + ".json");
         var errors = schema.validate(json, InputFormat.JSON, context ->
                 context.executionConfig(config -> config.formatAssertionsEnabled(true)));
 
         assertEquals(valid, errors.isEmpty(), errors::toString);
+    }
+
+    @Test
+    void titleAwardRevokedIdMatchesDataschema() throws IOException {
+        var id = "urn:team-jegl:contracts:reward-service:event:title.award.revoked.v1";
+        var schema = readResource("/schemas/events/title.award.revoked.v1.schema.json");
+
+        assertTrue(schema.contains("\"$id\": \"" + id + "\""), "schema $id");
+        assertTrue(schema.contains("\"const\": \"" + id + "\""), "dataschema const");
+        assertTrue(readResource("/examples/cloudevent-envelope/valid-title-award-revoked.json")
+                .contains("\"dataschema\": \"" + id + "\""), "envelope example dataschema");
     }
 
     private static void validatesExample(String schemaName, String exampleDirectory, String example, boolean valid)

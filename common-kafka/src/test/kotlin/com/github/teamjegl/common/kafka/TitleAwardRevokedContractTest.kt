@@ -12,7 +12,7 @@ import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.time.Instant
 
-/** Serialization contract for the draft `title.award.revoked.v1` event through the shared [CloudEventCodec]. */
+/** Serialization contract for the `title.award.revoked.v1` event through the shared [CloudEventCodec]. */
 class TitleAwardRevokedContractTest {
     private val mapper = JsonMapper.builder().build()
     private val codec = CloudEventCodec(mapper)
@@ -20,11 +20,11 @@ class TitleAwardRevokedContractTest {
         SchemaRegistry
             .withDefaultDialect(SpecificationVersion.DRAFT_2020_12) {
                 it.schemas(mapOf(ENVELOPE_1_5_0 to resource("/schemas/cloudevent-envelope-1.5.0.schema.json")))
-            }.getSchema(resource("/events/title.award.revoked.v1.schema.json"))
+            }.getSchema(resource("/schemas/events/title.award.revoked.v1.schema.json"))
 
     @ParameterizedTest
     @ValueSource(strings = ["OPERATOR_REVOKED", "POLICY_VIOLATION", "DEFINITION_DEACTIVATED"])
-    fun `producer serialization matches the draft schema and keys the record by award`(reasonCode: String) {
+    fun `producer serialization matches the schema and keys the record by award`(reasonCode: String) {
         val revocation =
             TitleAwardRevoked(
                 awardId = AWARD_ID,

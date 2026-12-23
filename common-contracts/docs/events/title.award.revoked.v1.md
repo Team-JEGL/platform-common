@@ -1,10 +1,11 @@
-# title.award.revoked.v1 (Draft)
+# title.award.revoked.v1
 
-지급된 칭호 한 건이 회수되었음을 알리는 이벤트 계약 초안입니다. 스키마는
-[`title.award.revoked.v1.schema.json`](title.award.revoked.v1.schema.json)이며 `$id`는
-`urn:team-jegl:contracts:reward-service:event:title.award.revoked.v1`입니다.
+지급된 칭호 한 건이 회수되었음을 알리는 이벤트 계약입니다. `common-contracts` 1.6.0부터 JAR의
+`schemas/events/title.award.revoked.v1.schema.json`에 들어 있습니다
+([소스](../../src/main/resources/schemas/events/title.award.revoked.v1.schema.json)). `$id`는
+`urn:team-jegl:contracts:reward-service:event:title.award.revoked.v1`이고, 봉투 `dataschema`도 같은 값입니다.
 스키마는 생산자 계약 검증용(엄격)이며, 소비자는 아래 규칙처럼 더 관대하게 읽습니다.
-이 디렉터리는 JAR에 포함되지 않습니다. 초안을 확정하면 다음 `common-contracts` 버전에서 패키징합니다.
+검증할 때는 CloudEvent 봉투 1.5.0 스키마를 그 `$id`로 함께 등록합니다. 이 문서는 JAR에 포함되지 않습니다.
 
 ## 봉투
 
@@ -33,20 +34,18 @@
 
 ## 토픽
 
-| 안 | 장점 | 단점 |
-| --- | --- | --- |
-| A. granted와 같은 `title.award.events` | 같은 key(`awardId`)라 같은 파티션에 들어가 지급→회수 순서가 보장됨. 토픽·DLT·ACL 추가 없음 | 회수만 구독하려는 소비자도 지급을 읽고 `type`으로 거름 |
-| B. 별도 `title.award.revocations` | 구독 대상 분리 | 토픽 간 순서가 없어 순서 역전이 흔해짐. 토픽·DLT·권한을 따로 준비 |
-
-**권장: A.** 토픽은 `title.award.events`, 파티션 키는 `data.awardId`입니다. 봉투의
-`partitionkey`가 `subject`의 집계 ID와 같아야 한다는 규칙도 그대로 지킵니다.
+토픽은 `title.award.granted.v1`과 같은 `title.award.events`이고, Kafka key는 `data.awardId`입니다.
+같은 key라 지급과 회수가 같은 파티션에 들어가 순서가 유지되며, 토픽·DLT·ACL을 따로 만들지 않습니다.
+회수만 필요한 소비자도 이 토픽을 구독하고 `type`으로 거릅니다. 봉투의 `partitionkey`가 `subject`의
+집계 ID와 같아야 한다는 규칙도 그대로 지킵니다.
 
 ## 소비자 규칙
 
 소비자는 `awardId`별 상태를 `version`으로 비교합니다. 순서는 생산자 Outbox 재시도, DLT 재처리, 재배포 중
 재소비 때문에 같은 토픽이어도 바뀔 수 있습니다.
 
-1. **중복**: 봉투 `id`가 Inbox에 있으면 무시합니다. `revocationId`가 같은 회수를 이미 반영했어도 무시합니다.
+1. **중복**: 봉투 `id`가 Inbox에 있으면 무시합니다. 같은 회수가 다른 `id`로 다시 와도 5번 버전 비교에서
+   걸러지므로, Inbox와 버전 비교만으로 중복 반영이 막힙니다. `revocationId` 기준 중복 제거는 선택 사항입니다.
 2. **지급 뒤 회수**: 소유 행을 종료 상태로 바꾸고, 대표 칭호로 장착되어 있으면 해제합니다.
 3. **회수가 먼저 도착(순서 역전)**: 지급 행이 없으면 tombstone(`award_kind=TITLE`, `award_id`,
    상태, `event_version=2`, `occurred_at=revokedAt`)을 기록하고 정상 처리(ack)합니다. 재시도하거나 DLT로
@@ -55,7 +54,9 @@
    따른 후속 처리(알림, 대표 칭호 자동 장착 등)를 하지 않습니다.
 5. **버전**: 저장된 버전보다 큰 이벤트만 반영합니다. `version=1`인 지급은 `version=2`인 회수를 덮어쓰지 않습니다.
 6. **불일치**: 같은 `awardId`인데 `userId`나 `titleId`가 지급 건과 다르면 계약 위반으로 보고 반영하지 않으며
-   DLT로 보냅니다.
+   DLT로 보냅니다. 이 검사는 지급 행이 먼저 있을 때만 할 수 있습니다. 회수가 먼저 도착해 tombstone만 있으면
+   tombstone에 `userId`와 `titleId`가 없으므로, 나중에 온 지급과 비교할 값이 없어 불일치를 잡지 못하고 DLT로도
+   보내지 않습니다. 이 경우 지급은 4번대로 tombstone 상태로 저장됩니다.
 7. **모르는 사유 코드**: `reasonCode`가 목록에 없어도 거부하지 않고 회수로 처리합니다. 사유 코드 추가는
    v1 안에서 하위 호환 변경으로 다룹니다.
 8. **tombstone 보존**: 토픽 보존 기간과 DLT 재처리 기간보다 길게 보존합니다. 정리 정책이 정해지기 전에는
@@ -73,5 +74,7 @@
 
 - 회수 1건마다 이벤트 1건을 Outbox에 같은 트랜잭션으로 기록합니다. 칭호 정의를 비활성화하면 활성 지급 건마다
   이벤트를 1건씩 발행합니다.
+- 회수된 칭호를 다시 지급할 때는 새 `awardId`로 `title.award.granted.v1`을 발행합니다. 회수된 `awardId`는
+  다시 쓰지 않습니다.
 - 이미 회수된 지급 건을 다시 회수하면 새 이벤트를 만들지 않고 기존 결과를 돌려줍니다.
 - 정의 비활성화처럼 다른 이벤트가 회수를 유발했다면 봉투 `causationid`에 그 이벤트 id를 넣습니다.

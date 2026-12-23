@@ -51,7 +51,7 @@ UUID에 UTC 기준 Unix 밀리초가 들어갑니다. 같은 밀리초에 생성
 
 ## 공통 계약 스키마
 
-`com.github.teamjegl:common-contracts:1.5.0` JAR에는 아래 JSON Schema 2020-12 파일이
+`com.github.teamjegl:common-contracts:1.6.0` JAR에는 아래 JSON Schema 2020-12 파일이
 `schemas/`에 들어 있습니다. 각 파일의 `$id`는
 `urn:team-jegl:contracts:platform-common:schema:<이름>:<스키마 버전>` 형식입니다.
 
@@ -69,8 +69,15 @@ UUID에 UTC 기준 Unix 밀리초가 들어갑니다. 같은 밀리초에 생성
 | ResourceRef | 1.0.0 | `schemas/resource-ref.schema.json` |
 | ResourcePublication | 1.0.0 | `schemas/resource-publication-1.0.0.schema.json` |
 
+이벤트별 `data` 계약은 `schemas/events/`에 있습니다. `$id`는
+`urn:team-jegl:contracts:<생산 서비스>:event:<이벤트 타입>` 형식이며 봉투의 `dataschema`와 같습니다.
+
+| 이벤트 | 추가 버전 | JAR 리소스 | 문서 |
+| --- | --- | --- | --- |
+| `title.award.revoked.v1` | 1.6.0 | `schemas/events/title.award.revoked.v1.schema.json` | `common-contracts/docs/events/title.award.revoked.v1.md` |
+
 `./gradlew :common-contracts:jar`를 실행하면
-`common-contracts/build/libs/common-contracts-1.5.0.jar`가 생성됩니다. 언어와 빌드 도구에 관계없이 JAR에서
+`common-contracts/build/libs/common-contracts-1.6.0.jar`가 생성됩니다. 언어와 빌드 도구에 관계없이 JAR에서
 `schemas/`를 추출하거나 `common-contracts/src/main/resources/schemas/`의 파일을 직접 사용하세요.
 검증기에 필요한 파일을 `$id`로 등록한 뒤 `$ref`로 참조하고, UUID와 날짜 검증을 위해 format assertion을 활성화하세요.
 JVM에서 Maven 좌표로 가져오려면 `./gradlew :common-contracts:publishToMavenLocal`을 실행하고
@@ -83,7 +90,7 @@ reward, badge, notification의 `source`와 `type`을 허용합니다. 1.2.0은 �
 1.3.0은 1.2.0의 허용 범위에 `/asset-service`와 `asset.<aggregate>.<event>.v<N>`을 추가합니다.
 1.4.0은 1.3.0의 허용 범위에 `/activity-service`와 `activity.<aggregate>.<event>.v<N>`을 추가합니다.
 1.5.0은 1.4.0의 허용 범위에 `title.<aggregate>.<event>.v<N>` 타입을 추가합니다(`/reward-service`에서 발행하며 `/title-service`는 허용하지 않습니다).
-이벤트별 `data` 스키마, Kafka Topic 및 키와 봉투 필드 사이의
+`schemas/events/`에 없는 이벤트의 `data` 스키마와, Kafka Topic 및 키와 봉투 필드 사이의
 일치 여부는 생산 서비스에서 검증합니다. ResourceRef의 namespace와 type은 이름 패턴에 맞으면 추가할 수 있으며
 참조 대상의 존재 여부와 접근 권한은 소유 서비스에서 확인합니다.
 
@@ -103,8 +110,11 @@ ResourcePublication 검증에는 PrincipalRef와 ResourceRef 1.0.0을 각각의 
 참조 스키마 3종은 ai-team PR #8의 `EVENT_CONTRACT_PLAN.md` 4.3절을 따릅니다.
 `./gradlew :common-contracts:test`로 계약 예시를 검증할 수 있습니다.
 
-`common-contracts/drafts/`에는 검토 중인 이벤트 계약 초안이 있습니다. 테스트에서는 검증하지만 JAR에는 포함하지 않습니다.
-현재 초안은 칭호 회수 이벤트 `title.award.revoked.v1`입니다(`drafts/events/title.award.revoked.v1.md`).
+### common-contracts 1.6.0 변경 사항
+
+칭호 회수 이벤트 `title.award.revoked.v1`의 `data` 계약을 `schemas/events/`에 추가했습니다. 토픽은
+`title.award.events`, Kafka key는 `awardId`이며 CloudEvent 봉투 1.5.0을 사용합니다. 기존 스키마와 `$id`는
+바뀌지 않았으므로 1.5.0 소비자는 그대로 올릴 수 있습니다.
 
 ## 웹 오류 응답
 
