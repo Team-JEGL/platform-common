@@ -3,18 +3,11 @@ plugins {
     `maven-publish`
 }
 
-version = "1.5.0"
+version = "1.6.0"
 
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
-    }
-}
-
-sourceSets {
-    test {
-        // Draft event contracts are validated by tests but are not packaged into the JAR.
-        resources.srcDir("drafts")
     }
 }
 

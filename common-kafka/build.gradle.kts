@@ -22,8 +22,8 @@ dependencies {
 
 sourceSets {
     test {
-        // Draft event contracts from common-contracts; they are not part of its published JAR.
-        resources.srcDir(rootProject.file("common-contracts/drafts"))
+        // Event examples from common-contracts tests; the schemas come from its main JAR.
+        resources.srcDir(rootProject.file("common-contracts/src/test/resources"))
     }
 }
 
