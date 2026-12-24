@@ -54,37 +54,43 @@ class ContractSchemaTest {
 
     @ParameterizedTest(name = "CloudEvent envelope versions/{0}")
     @CsvSource({
-        "valid-challenge-completed, true, true, true, true, true, true",
-        "valid-badge-awarded, true, true, true, true, true, true",
-        "valid-social-group-created, false, true, true, true, true, true",
-        "valid-content-item-registered, false, true, true, true, true, true",
-        "valid-existing-social-follow-created, false, true, true, true, true, true",
-        "valid-community-space-created, false, false, true, true, true, true",
-        "invalid-community-source-under-1.1.0, false, false, true, true, true, true",
-        "invalid-community-type-under-1.1.0, false, false, true, true, true, true",
-        "invalid-event-id-uuid-v4, false, false, false, false, false, false",
-        "invalid-specversion-0.3, false, false, false, false, false, false",
-        "invalid-type-without-version, false, false, false, false, false, false",
-        "invalid-unknown-extension, false, false, false, false, false, false",
-        "invalid-unlisted-service, false, false, false, false, false, false",
-        "invalid-source-without-service-suffix, false, false, false, false, false, false",
-        "valid-asset-reservation-changed, false, false, false, true, true, true",
-        "valid-asset-wallet-credited, false, false, false, true, true, true",
-        "valid-asset-source-under-1.3.0, false, false, false, true, true, true",
-        "valid-asset-type-under-1.3.0, false, false, false, true, true, true",
-        "invalid-unlisted-source, false, false, false, false, false, false",
-        "invalid-unlisted-type, false, false, false, false, false, false",
-        "valid-activity-record-created, false, false, false, false, true, true",
-        "valid-activity-record-verified, false, false, false, false, true, true",
-        "valid-activity-record-corrected, false, false, false, false, true, true",
-        "valid-activity-source-under-1.4.0, false, false, false, false, true, true",
-        "valid-activity-type-under-1.4.0, false, false, false, false, true, true",
-        "invalid-activity-typo-source, false, false, false, false, false, false",
-        "valid-title-award-granted, false, false, false, false, false, true",
-        "valid-title-award-revoked, false, false, false, false, false, true",
-        "invalid-title-service-source, false, false, false, false, false, false",
-        "invalid-ai-source-under-1.5.0, false, false, false, false, false, false",
-        "invalid-ai-type-under-1.5.0, false, false, false, false, false, false",
+        "valid-challenge-completed, true, true, true, true, true, true, true",
+        "valid-badge-awarded, true, true, true, true, true, true, true",
+        "valid-social-group-created, false, true, true, true, true, true, true",
+        "valid-content-item-registered, false, true, true, true, true, true, true",
+        "valid-existing-social-follow-created, false, true, true, true, true, true, true",
+        "valid-community-space-created, false, false, true, true, true, true, true",
+        "invalid-community-source-under-1.1.0, false, false, true, true, true, true, true",
+        "invalid-community-type-under-1.1.0, false, false, true, true, true, true, true",
+        "invalid-event-id-uuid-v4, false, false, false, false, false, false, false",
+        "invalid-specversion-0.3, false, false, false, false, false, false, false",
+        "invalid-type-without-version, false, false, false, false, false, false, false",
+        "invalid-unknown-extension, false, false, false, false, false, false, false",
+        "invalid-unlisted-service, false, false, false, false, false, false, false",
+        "invalid-source-without-service-suffix, false, false, false, false, false, false, false",
+        "valid-asset-reservation-changed, false, false, false, true, true, true, true",
+        "valid-asset-wallet-credited, false, false, false, true, true, true, true",
+        "valid-asset-source-under-1.3.0, false, false, false, true, true, true, true",
+        "valid-asset-type-under-1.3.0, false, false, false, true, true, true, true",
+        "invalid-unlisted-source, false, false, false, false, false, false, false",
+        "invalid-unlisted-type, false, false, false, false, false, false, false",
+        "valid-activity-record-created, false, false, false, false, true, true, true",
+        "valid-activity-record-verified, false, false, false, false, true, true, true",
+        "valid-activity-record-corrected, false, false, false, false, true, true, true",
+        "valid-activity-source-under-1.4.0, false, false, false, false, true, true, true",
+        "valid-activity-type-under-1.4.0, false, false, false, false, true, true, true",
+        "invalid-activity-typo-source, false, false, false, false, false, false, false",
+        "valid-title-award-granted, false, false, false, false, false, true, true",
+        "valid-title-award-revoked, false, false, false, false, false, true, true",
+        "invalid-title-service-source, false, false, false, false, false, false, false",
+        "invalid-ai-source-under-1.5.0, false, false, false, false, false, false, true",
+        "invalid-ai-type-under-1.5.0, false, false, false, false, false, false, true",
+        "valid-badge-award-revoked, true, true, true, true, true, true, true",
+        "valid-ai-agent-created, false, false, false, false, false, false, true",
+        "valid-ai-agent-offline, false, false, false, false, false, false, true",
+        "invalid-ai-gateway-source, false, false, false, false, false, false, false",
+        "invalid-ai-agent-type-domain, false, false, false, false, false, false, false",
+        "invalid-schedule-source-under-1.6.0, false, false, false, false, false, false, false",
     })
     void validatesCloudEventEnvelopeVersions(
             String example,
@@ -93,7 +99,8 @@ class ContractSchemaTest {
             boolean validInV120,
             boolean validInV130,
             boolean validInV140,
-            boolean validInV150)
+            boolean validInV150,
+            boolean validInV160)
             throws IOException {
         validatesExample("cloudevent-envelope", "cloudevent-envelope", example, validInV100);
         validatesExample("cloudevent-envelope-1.1.0", "cloudevent-envelope", example, validInV110);
@@ -101,6 +108,7 @@ class ContractSchemaTest {
         validatesExample("cloudevent-envelope-1.3.0", "cloudevent-envelope", example, validInV130);
         validatesExample("cloudevent-envelope-1.4.0", "cloudevent-envelope", example, validInV140);
         validatesExample("cloudevent-envelope-1.5.0", "cloudevent-envelope", example, validInV150);
+        validatesExample("cloudevent-envelope-1.6.0", "cloudevent-envelope", example, validInV160);
     }
 
     @ParameterizedTest(name = "resource-publication/{0}")
@@ -170,6 +178,47 @@ class ContractSchemaTest {
         assertTrue(schema.contains("\"$id\": \"" + id + "\""), "schema $id");
         assertTrue(schema.contains("\"const\": \"" + id + "\""), "dataschema const");
         assertTrue(readResource("/examples/cloudevent-envelope/valid-title-award-revoked.json")
+                .contains("\"dataschema\": \"" + id + "\""), "envelope example dataschema");
+    }
+
+    @ParameterizedTest(name = "badge.award.revoked.v1/{0}")
+    @CsvSource({
+        "valid-operator-revoked, true",
+        "valid-policy-violation, true",
+        "valid-definition-deactivated-with-causation, true",
+        "invalid-free-text-reason, false",
+        "invalid-unlisted-reason-code, false",
+        "invalid-version-1, false",
+        "invalid-missing-revocation-id, false",
+        "invalid-missing-award-id, false",
+        "invalid-revoked-at-not-utc, false",
+        "invalid-reward-service-source, false",
+        "invalid-badge-award-subject, false",
+        "invalid-granted-type, false",
+        "invalid-causationid, false",
+    })
+    void validatesBadgeAwardRevoked(String example, boolean valid) throws IOException {
+        var references = Map.of(
+                "urn:team-jegl:contracts:platform-common:schema:cloudevent-envelope:1.6.0",
+                readResource("/schemas/cloudevent-envelope-1.6.0.schema.json"));
+        var registry = SchemaRegistry.withDefaultDialect(
+                SpecificationVersion.DRAFT_2020_12, builder -> builder.schemas(references));
+        var schema = registry.getSchema(readResource("/schemas/events/badge.award.revoked.v1.schema.json"));
+        var json = readResource("/examples/badge.award.revoked.v1/" + example + ".json");
+        var errors = schema.validate(json, InputFormat.JSON, context ->
+                context.executionConfig(config -> config.formatAssertionsEnabled(true)));
+
+        assertEquals(valid, errors.isEmpty(), errors::toString);
+    }
+
+    @Test
+    void badgeAwardRevokedIdMatchesDataschema() throws IOException {
+        var id = "urn:team-jegl:contracts:badge-service:event:badge.award.revoked.v1";
+        var schema = readResource("/schemas/events/badge.award.revoked.v1.schema.json");
+
+        assertTrue(schema.contains("\"$id\": \"" + id + "\""), "schema $id");
+        assertTrue(schema.contains("\"const\": \"" + id + "\""), "dataschema const");
+        assertTrue(readResource("/examples/cloudevent-envelope/valid-badge-award-revoked.json")
                 .contains("\"dataschema\": \"" + id + "\""), "envelope example dataschema");
     }
 

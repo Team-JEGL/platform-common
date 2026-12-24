@@ -1,0 +1,13 @@
+{
+  "specversion": "1.0",
+  "id": "01940ba5-5000-7000-8000-000000000025",
+  "source": "/schedule-service",
+  "type": "schedule.entry.created.v1",
+  "subject": "entry/01940ba5-5000-7000-8000-000000000002",
+  "time": "2026-12-24T00:00:00Z",
+  "datacontenttype": "application/json",
+  "dataschema": "urn:team-jegl:contracts:schedule-service:event:schedule.entry.created.v1",
+  "partitionkey": "01940ba5-5000-7000-8000-000000000002",
+  "correlationid": "01940ba5-5000-7000-8000-000000000025",
+  "data": {}
+}
