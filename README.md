@@ -51,7 +51,7 @@ UUID에 UTC 기준 Unix 밀리초가 들어갑니다. 같은 밀리초에 생성
 
 ## 공통 계약 스키마
 
-`com.github.teamjegl:common-contracts:1.6.0` JAR에는 아래 JSON Schema 2020-12 파일이
+`com.github.teamjegl:common-contracts:1.7.0` JAR에는 아래 JSON Schema 2020-12 파일이
 `schemas/`에 들어 있습니다. 각 파일의 `$id`는
 `urn:team-jegl:contracts:platform-common:schema:<이름>:<스키마 버전>` 형식입니다.
 
@@ -63,6 +63,7 @@ UUID에 UTC 기준 Unix 밀리초가 들어갑니다. 같은 밀리초에 생성
 | CloudEvent 봉투 | 1.3.0 | `schemas/cloudevent-envelope-1.3.0.schema.json` |
 | CloudEvent 봉투 | 1.4.0 | `schemas/cloudevent-envelope-1.4.0.schema.json` |
 | CloudEvent 봉투 | 1.5.0 | `schemas/cloudevent-envelope-1.5.0.schema.json` |
+| CloudEvent 봉투 | 1.6.0 | `schemas/cloudevent-envelope-1.6.0.schema.json` |
 | Problem Details | 1.0.0 | `schemas/problem-details.schema.json` |
 | PrincipalRef | 1.0.0 | `schemas/principal-ref.schema.json` |
 | ParticipationScope | 1.0.0 | `schemas/participation-scope.schema.json` |
@@ -75,9 +76,10 @@ UUID에 UTC 기준 Unix 밀리초가 들어갑니다. 같은 밀리초에 생성
 | 이벤트 | 추가 버전 | JAR 리소스 | 문서 |
 | --- | --- | --- | --- |
 | `title.award.revoked.v1` | 1.6.0 | `schemas/events/title.award.revoked.v1.schema.json` | `common-contracts/docs/events/title.award.revoked.v1.md` |
+| `badge.award.revoked.v1` | 1.7.0 | `schemas/events/badge.award.revoked.v1.schema.json` | `common-contracts/docs/events/badge.award.revoked.v1.md` |
 
 `./gradlew :common-contracts:jar`를 실행하면
-`common-contracts/build/libs/common-contracts-1.6.0.jar`가 생성됩니다. 언어와 빌드 도구에 관계없이 JAR에서
+`common-contracts/build/libs/common-contracts-1.7.0.jar`가 생성됩니다. 언어와 빌드 도구에 관계없이 JAR에서
 `schemas/`를 추출하거나 `common-contracts/src/main/resources/schemas/`의 파일을 직접 사용하세요.
 검증기에 필요한 파일을 `$id`로 등록한 뒤 `$ref`로 참조하고, UUID와 날짜 검증을 위해 format assertion을 활성화하세요.
 JVM에서 Maven 좌표로 가져오려면 `./gradlew :common-contracts:publishToMavenLocal`을 실행하고
@@ -90,6 +92,9 @@ reward, badge, notification의 `source`와 `type`을 허용합니다. 1.2.0은 �
 1.3.0은 1.2.0의 허용 범위에 `/asset-service`와 `asset.<aggregate>.<event>.v<N>`을 추가합니다.
 1.4.0은 1.3.0의 허용 범위에 `/activity-service`와 `activity.<aggregate>.<event>.v<N>`을 추가합니다.
 1.5.0은 1.4.0의 허용 범위에 `title.<aggregate>.<event>.v<N>` 타입을 추가합니다(`/reward-service`에서 발행하며 `/title-service`는 허용하지 않습니다).
+1.6.0은 1.5.0의 허용 범위에 `/ai-agent-service`와 `ai.<aggregate>.<event>.v<N>`을 추가합니다(`/ai-gateway-service`처럼
+ai-agent-service 내부 모듈 이름은 허용하지 않습니다). 아직 저장소가 없는 신규 도메인의 `source`와 `type`은 저장소 이름과
+생성 승인이 정해진 뒤 다음 봉투 버전에서 추가합니다.
 `schemas/events/`에 없는 이벤트의 `data` 스키마와, Kafka Topic 및 키와 봉투 필드 사이의
 일치 여부는 생산 서비스에서 검증합니다. ResourceRef의 namespace와 type은 이름 패턴에 맞으면 추가할 수 있으며
 참조 대상의 존재 여부와 접근 권한은 소유 서비스에서 확인합니다.
@@ -109,6 +114,14 @@ ResourcePublication 검증에는 PrincipalRef와 ResourceRef 1.0.0을 각각의 
 봉투와 Problem Details는 ai-team의 `contracts/common-platform/v0.1.0-draft/` 정제본에서 가져왔습니다.
 참조 스키마 3종은 ai-team PR #8의 `EVENT_CONTRACT_PLAN.md` 4.3절을 따릅니다.
 `./gradlew :common-contracts:test`로 계약 예시를 검증할 수 있습니다.
+
+### common-contracts 1.7.0 변경 사항
+
+- CloudEvent 봉투 1.6.0을 추가했습니다. ai-agent-service의 `ai.agent.*` 이벤트(`ai.agent.events`)를 이 봉투로
+  검증할 수 있습니다.
+- 배지 회수 이벤트 `badge.award.revoked.v1`의 `data` 계약을 `schemas/events/`에 추가했습니다(D-V41-59).
+  토픽은 `badge.award.events`, Kafka key는 `awardId`이며 봉투 `source`는 지급 이벤트와 같은 `/badge-service`입니다.
+- 기존 스키마와 `$id`는 바뀌지 않았으므로 1.6.0 소비자는 그대로 올릴 수 있습니다.
 
 ### common-contracts 1.6.0 변경 사항
 
