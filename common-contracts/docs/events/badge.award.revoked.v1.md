@@ -45,6 +45,10 @@
 이 계약에 등록한 회수 소비자는 user-service입니다. 같은 토픽을 구독하는 notification-service는 회수 알림이
 정해지기 전까지 `badge.award.revoked.v1`을 처리하지 않고 커밋합니다(모르는 `type` 무시 규칙).
 
+**배포 순서**: user-service의 회수 소비자(DL-U03)를 reward-service의 회수 발행(DL-R02)보다 먼저 배포합니다.
+지금 user-service는 `badge.award.events`에서 지급(`badge.award.granted.v1`) 이외의 타입을 무시하고 오프셋을
+커밋합니다. 그래서 순서가 바뀌면 그 사이에 발행된 회수 이벤트가 유실됩니다.
+
 ## 소비자 규칙
 
 소비자는 `awardId`별 상태를 버전으로 비교합니다. granted는 버전 `1`, revoked는 `2`입니다. 순서는 생산자
